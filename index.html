@@ -70,25 +70,81 @@ body{font-family:var(--font);background:var(--gray-bg);color:var(--xnavy);min-he
 .sch-logo{font-weight:800;font-size:18px;color:rgba(255,255,255,.7)}
 .sch-logo b{color:var(--xred)}
 .sch-accent{height:3px;background:linear-gradient(90deg,var(--xred),var(--xblue),var(--xnavy))}
+/* ── GRID SCHEDULE ──────────────────────────────────────────── */
 .sch-grid{display:grid;grid-template-columns:56px repeat(7,1fr)}
 .day-hdr{background:var(--xnavy);color:white;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;text-align:center;padding:8px 3px;border-right:1px solid rgba(255,255,255,.06)}
 .day-hdr.time-col{font-size:9px;color:rgba(255,255,255,.4);font-weight:500}
 .day-hdr.weekend{background:#0a2438}
 .day-hdr:last-child{border-right:none}
-.time-label{background:var(--xnavy);color:rgba(255,255,255,.45);font-weight:600;font-size:11px;text-align:center;padding:6px 2px;border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;line-height:1}
-.day-cell{border-right:1px solid var(--gray-line);border-top:1px solid var(--gray-line);padding:2px;min-height:48px;position:relative;vertical-align:top}
+
+/* Kolumna godzin — każdy wiersz = 1 godzina */
+/* ROW_HEIGHT = wysokość jednej godziny */
+:root{--row-h:72px}
+
+.time-label{
+  background:var(--xnavy);color:rgba(255,255,255,.45);font-weight:600;font-size:11px;
+  text-align:center;padding:0 2px;border-top:1px solid rgba(255,255,255,.05);
+  display:flex;align-items:flex-start;justify-content:center;
+  line-height:1;height:var(--row-h);padding-top:6px;
+}
+
+/* Komórka dnia — kontener całej kolumny danego dnia w danej godzinie
+   Nie ma tu kafelków bezpośrednio; kafelki są pozycjonowane absolutnie
+   w .day-col-wrap który jest nadrzędny i ogarnia wszystkie godziny */
+.day-cell{
+  border-right:1px solid var(--gray-line);
+  border-top:1px solid var(--gray-line);
+  height:var(--row-h);
+  position:relative;
+  overflow:hidden; /* kafelki NIE wychodzą poza swój wiersz godzinowy */
+}
 .day-cell.weekend{background:rgba(5,45,70,.03)}
-.day-cell.empty-slot{background:rgba(240,242,245,.6)}
+/* separator SB/ND — oznaczamy przez dataset w JS zamiast :first-of-type */
+.day-cell.weekend-first{border-left:2px solid rgba(100,130,170,.3)!important}
+.day-hdr.weekend-first{border-left:2px solid rgba(255,255,255,.25)!important}
 .day-cell:last-child{border-right:none}
-.empty-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--gray-line);cursor:pointer;transition:color .15s}
+
+/* Linia :30 wewnątrz każdego wiersza */
+.day-cell::after{
+  content:'';position:absolute;
+  top:50%;left:0;right:0;
+  border-top:1px dashed rgba(180,190,210,.35);
+  pointer-events:none;z-index:0;
+}
+
+/* empty-hint */
+.empty-hint{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--gray-line);cursor:pointer;transition:color .15s;z-index:1;
+}
 .empty-hint:hover{color:var(--xblue)}
 
-.class-pill{border-radius:5px;padding:4px 6px;margin-bottom:2px;cursor:pointer;position:relative;transition:transform .1s,box-shadow .1s;border-left:3px solid rgba(0,0,0,.15);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.class-pill:hover{transform:scale(1.01);box-shadow:0 2px 10px rgba(0,0,0,.2)}
-.pill-name{font-weight:800;font-size:11px;color:white!important;line-height:1.1}
-.pill-meta{font-size:9px;color:rgba(255,255,255,.9)!important;margin-top:1px;line-height:1.3}
-.pill-zone{font-size:8.5px;color:rgba(255,255,255,.75)!important;font-style:italic;margin-top:1px}
-.pill-actions{position:absolute;top:2px;right:2px;display:none;gap:2px}
+/* ── KAFELKI (absolute positioning) ──────────────────────────── */
+/* Każdy kafelek jest pozycjonowany absolutnie wewnątrz .day-cell
+   przez JS: top = (minute/60)*100% , height = (duration/60)*100%  */
+.class-pill{
+  position:absolute;
+  left:2px;right:2px;
+  border-radius:5px;
+  padding:3px 5px;
+  cursor:pointer;
+  border-left:3px solid rgba(0,0,0,.15);
+  overflow:hidden;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  transition:filter .12s,box-shadow .12s;
+  z-index:2;
+  box-sizing:border-box;
+  min-height:18px;
+}
+.class-pill:hover{filter:brightness(1.08);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.pill-name{font-weight:800;font-size:11px;color:white!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill-meta{font-size:8.5px;color:rgba(255,255,255,.9)!important;margin-top:1px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill-zone{font-size:8px;color:rgba(255,255,255,.78)!important;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* małe kafelki (<30min): ukryj meta żeby nie przelewać */
+.class-pill.pill-tiny .pill-meta{display:none}
+.class-pill.pill-tiny .pill-zone{display:none}
+.class-pill.pill-tiny .pill-name{font-size:10px}
+.pill-actions{position:absolute;top:2px;right:2px;display:none;gap:2px;z-index:3}
 .class-pill:hover .pill-actions{display:flex}
 .pill-btn{background:rgba(0,0,0,.28);color:white;border:none;border-radius:3px;width:15px;height:15px;font-size:9px;line-height:15px;text-align:center;cursor:pointer;font-family:monospace}
 .pill-btn:hover{background:rgba(0,0,0,.55)}
@@ -171,194 +227,136 @@ body{font-family:var(--font);background:var(--gray-bg);color:var(--xnavy);min-he
 .modal-footer{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
 
 @media print{
-  @page{
-    margin:7mm;
-    size:A4 landscape;
+  @page{margin:5mm 7mm;size:A4 landscape}
+
+  /* JS reads this via getComputedStyle to size pills */
+  :root{--row-h: 52px !important}
+
+  html,body{
+    width:100%!important;height:auto!important;overflow:visible!important;
+    background:white!important;display:block!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
 
-  html,
-  body{
-    width:100%!important;
-    height:auto!important;
-    overflow:visible!important;
-    background:white!important;
-    color:#052d46!important;
-    -webkit-print-color-adjust:exact!important;
-    print-color-adjust:exact!important;
-  }
+  #topbar,#sidebar,#canvas-toolbar,#settings-panel,
+  .legend,.modal-overlay,.pill-actions,.empty-hint{display:none!important}
 
-  body{
-    display:block!important;
-    font-size:11px!important;
-  }
-
-  #topbar,
-  #sidebar,
-  #canvas-toolbar,
-  #settings-panel,
-  .legend,
-  .modal-overlay,
-  .pill-actions,
-  .empty-hint{
-    display:none!important;
-  }
-
-  #app{
-    display:block!important;
-    height:auto!important;
-    overflow:visible!important;
-  }
+  #app{display:block!important;height:auto!important;overflow:visible!important}
 
   #canvas-wrap{
-    display:block!important;
-    width:100%!important;
-    height:auto!important;
-    overflow:visible!important;
-    padding:0!important;
-    margin:0!important;
-    background:white!important;
+    display:block!important;width:100%!important;height:auto!important;
+    overflow:visible!important;padding:0!important;margin:0!important;background:white!important;
   }
 
   #schedule{
-    width:100%!important;
-    max-width:none!important;
-    margin:0!important;
-    border-radius:0!important;
-    box-shadow:none!important;
-    border:1px solid #9CA3AF!important;
-    page-break-inside:avoid!important;
-    break-inside:avoid!important;
+    width:100%!important;max-width:none!important;margin:0!important;
+    border-radius:0!important;box-shadow:none!important;border:none!important;
   }
 
+  /* ── HEADER ──────────────────────────────────────── */
   .sch-header{
-    padding:10px 14px 8px!important;
+    padding:7px 14px 6px!important;
     background:#052d46!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
+  .sch-pretitle{font-size:7px!important;letter-spacing:2px!important;color:#7dc4e8!important;margin-bottom:1px!important}
+  .sch-maintitle{font-size:19px!important;line-height:1!important;color:#fff!important;letter-spacing:.5px!important}
+  .sch-maintitle span{color:#c80000!important}
+  .sch-logo img{height:24px!important;filter:brightness(0) invert(1)!important}
+  .sch-accent{height:2px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 
-  .sch-pretitle{
-    font-size:8.5px!important;
-    letter-spacing:1.8px!important;
-    color:#6FB6DD!important;
-    margin-bottom:2px!important;
-  }
+  /* ── GRID ────────────────────────────────────────── */
+  .sch-grid{display:grid!important;width:100%!important;overflow:visible!important}
 
-  .sch-maintitle{
-    font-size:22px!important;
-    line-height:1!important;
-    color:#fff!important;
-  }
-
-  .sch-logo img{
-    height:28px!important;
-  }
-
-  .sch-accent{
-    height:3px!important;
-  }
-
-  .sch-grid{
-    display:grid!important;
-    width:100%!important;
-    overflow:visible!important;
-  }
-
+  /* ── NAGŁÓWKI DNI ────────────────────────────────── */
   .day-hdr{
-    padding:5px 2px!important;
-    font-size:8.5px!important;
-    letter-spacing:.6px!important;
-    background:#052d46!important;
-    color:#fff!important;
-    border-right:1px solid rgba(255,255,255,.25)!important;
+    background:#052d46!important;color:#fff!important;
+    font-size:7.5px!important;font-weight:700!important;
+    letter-spacing:.7px!important;padding:5px 2px!important;text-align:center!important;
+    border-right:1px solid rgba(255,255,255,.2)!important;
+    border-left:none!important;border-top:none!important;border-bottom:none!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
-
+  .day-hdr:last-child{border-right:none!important}
   .day-hdr.weekend{
-    background:#0a2438!important;
+    background:#0d2d40!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
+  .day-hdr.weekend-first{border-left:2px solid rgba(255,255,255,.3)!important}
+  .day-hdr.time-col{font-size:6px!important;color:rgba(255,255,255,.5)!important;font-weight:400!important;border-right:none!important}
 
-  .day-hdr.time-col{
-    font-size:7.5px!important;
-    color:rgba(255,255,255,.75)!important;
-  }
-
+  /* ── ETYKIETY GODZIN ─────────────────────────────── */
   .time-label{
-    padding:3px 1px!important;
-    font-size:8.5px!important;
-    line-height:1!important;
-    background:#052d46!important;
-    color:rgba(255,255,255,.85)!important;
-    border-top:1px solid rgba(255,255,255,.22)!important;
+    height:52px!important;
+    background:#052d46!important;color:rgba(255,255,255,.85)!important;
+    font-size:8px!important;font-weight:600!important;
+    display:flex!important;align-items:flex-start!important;
+    justify-content:center!important;padding-top:4px!important;
+    border-top:1px solid rgba(255,255,255,.15)!important;
+    border-right:none!important;border-left:none!important;border-bottom:none!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
 
+  /* ── KOMÓRKI ─────────────────────────────────────── */
   .day-cell{
-    min-height:32px!important;
-    padding:1.5px!important;
-    border-top:1px solid #CBD5E1!important;
-    border-right:1px solid #CBD5E1!important;
-    background:#fff!important;
+    height:52px!important;
+    padding:0!important;background:#ffffff!important;
+    position:relative!important;
+    overflow:hidden!important;  /* KLUCZOWE: nie pozwala kafelkom nakrywać sąsiednie wiersze */
+    border-top:1px solid #D1D9E4!important;
+    border-right:1px solid #D1D9E4!important;
+    border-left:none!important;border-bottom:none!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
-
-  .day-hdr,
-  .day-cell{
-    border-left:1px solid #CBD5E1!important;
+  .day-cell:last-child{border-right:none!important}
+  /* linia :30 */
+  .day-cell::after{
+    content:''!important;position:absolute!important;
+    top:50%!important;left:0!important;right:0!important;
+    border-top:1px dashed rgba(180,190,210,.3)!important;
+    pointer-events:none!important;z-index:0!important;
   }
-
-  .day-hdr:first-child,
-  .time-label{
-    border-left:none!important;
-  }
-
   .day-cell.weekend{
-    background:#F8FAFC!important;
-    border-left:1px solid #94A3B8!important;
+    background:#F6F8FB!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
+  /* Separator SB/ND — dodawany przez JS (.weekend-first) */
+  .day-cell.weekend-first{border-left:2px solid #B4C2D2!important}
 
-  .day-cell.empty-slot{
-    min-height:18px!important;
-    background:#F8FAFC!important;
-  }
-
+  /* ── KAFELKI ─────────────────────────────────────── */
   .class-pill{
-    margin:0 0 1.5px!important;
-    padding:3px 4px!important;
+    position:absolute!important;
+    padding:2px 4px 2px 5px!important;
     border-radius:3px!important;
-    border-left:0!important;
-    box-shadow:none!important;
-    transform:none!important;
-    color:white!important;
-    -webkit-print-color-adjust:exact!important;
-    print-color-adjust:exact!important;
+    border-left:3px solid rgba(0,0,0,.18)!important;
+    box-shadow:none!important;transform:none!important;
+    overflow:hidden!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+    z-index:2!important;box-sizing:border-box!important;
   }
-
   .pill-name{
-    font-size:8.8px!important;
-    line-height:1.05!important;
-    font-weight:800!important;
-    color:#fff!important;
-    word-break:break-word!important;
+    font-size:7.5px!important;line-height:1.15!important;font-weight:800!important;
+    color:#fff!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
   }
-
   .pill-meta{
-    font-size:7.4px!important;
-    line-height:1.15!important;
-    margin-top:1px!important;
-    color:rgba(255,255,255,.96)!important;
+    font-size:6.5px!important;line-height:1.25!important;margin-top:1px!important;
+    color:rgba(255,255,255,.92)!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
   }
-
   .pill-zone{
-    font-size:7px!important;
-    line-height:1.1!important;
-    margin-top:1px!important;
-    color:rgba(255,255,255,.92)!important;
-    font-style:normal!important;
+    font-size:6px!important;line-height:1.2!important;margin-top:1px!important;
+    color:rgba(255,255,255,.82)!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
   }
+  .class-pill.pill-tiny .pill-meta,.class-pill.pill-tiny .pill-zone{display:none!important}
 }
 </style>
 </head>
 <body>
 
 <div id="topbar">
-  <!--<div class="logo"><span class="logo-x">X</span><span>treme</span><span style="opacity:.4;font-weight:300;font-size:14px;margin:0 3px">|</span>Grafik Zajęć</div>-->
-  <div class="logo"><span class="logo-x" style="color:var(--xred)">X</span><span >treme</span><span style="opacity:.4;font-weight:300;font-size:14px;margin:0 3px">|</span>Grafik Zajęć</div>
+  <div class="logo">Grafik Zajęć</div>
   <div class="sep"></div>
   <input type="text" id="club-input" class="topbar-input" placeholder="Nazwa klubu..." value="Sochaczew">
   <button class="btn btn-ghost" onclick="toggleSettings()">⚙ Ustawienia</button>
@@ -781,9 +779,18 @@ function initGrid(){
 
   const hideEmpty=document.getElementById('set-hide-empty')?.checked;
 
+  // Nagłówki dni
   const thT=document.createElement('div'); thT.className='day-hdr time-col'; thT.textContent='godz.'; grid.appendChild(thT);
-  visDays.forEach(di=>{ const th=document.createElement('div'); th.className='day-hdr'+(di>=5?' weekend':''); th.textContent=DAYS[di]; grid.appendChild(th); });
+  let firstWeekendSeen=false;
+  visDays.forEach(di=>{
+    const th=document.createElement('div');
+    const isWeekend=di>=5;
+    let cls='day-hdr'+(isWeekend?' weekend':'');
+    if(isWeekend&&!firstWeekendSeen){cls+=' weekend-first';firstWeekendSeen=true;}
+    th.className=cls; th.textContent=DAYS[di]; grid.appendChild(th);
+  });
 
+  // Wiersze godzinowe — każda komórka to 1h slot
   hours.forEach(hour=>{
     const hourHasClasses=classes.some(c=>{
       const d=c.day!==undefined?c.day:(Array.isArray(c.days)?c.days[0]:0);
@@ -793,23 +800,27 @@ function initGrid(){
 
     const tl=document.createElement('div');
     tl.className='time-label'+(hourHasClasses?'':' empty-row');
-    tl.style.display=hideThisRow?'none':'';
+    // Ukryj przez height:0 zamiast display:none — grid pozostaje spójny
+    if(hideThisRow){tl.style.cssText='height:0;overflow:hidden;border:none;padding:0;min-height:0';}
     tl.textContent=hour+':00';
     grid.appendChild(tl);
 
     visDays.forEach(di=>{
       const cell=document.createElement('div');
-      const hasClass=classes.some(c=>{
-        const d=c.day!==undefined?c.day:(Array.isArray(c.days)?c.days[0]:0);
-        return c.hour===hour&&d===di;
-      });
-      cell.className='day-cell'+(di>=5?' weekend':'')+(hasClass?'':' empty-slot');
-      cell.style.display=hideThisRow?'none':'';
-      cell.dataset.day=di; cell.dataset.hour=hour;
+      const isWknd=di>=5;
+      const wkndFirst=isWknd&&(visDays.indexOf(di)>0?!visDays.slice(0,visDays.indexOf(di)).some(x=>x>=5):true);
+      cell.className='day-cell'+(isWknd?' weekend':'')+(wkndFirst?' weekend-first':'');
+      if(hideThisRow){cell.style.cssText='height:0;overflow:hidden;border:none;padding:0;min-height:0';}
+      cell.dataset.day=di;
+      cell.dataset.hour=hour;
+      // empty-hint otwiera modal z godziną :00 lub :30 zależnie od kliku
       const hint=document.createElement('div'); hint.className='empty-hint'; hint.textContent='+';
-      hint.onclick=()=>openEdit(null,di,hour,'00');
+      hint.onclick=(e)=>{
+        e.stopPropagation();
+        openEdit(null,di,hour,'00');
+      };
       cell.appendChild(hint);
-      cell.onclick=e=>{ if(e.target===cell||e.target===hint)openEdit(null,di,hour,'00'); };
+      cell.onclick=e=>{ if(e.target===cell||e.target===hint) openEdit(null,di,hour,'00'); };
       grid.appendChild(cell);
     });
   });
@@ -820,24 +831,57 @@ function getDay(cls){ return cls.day!==undefined?cls.day:(Array.isArray(cls.days
 
 function renderAllClasses(){
   document.querySelectorAll('.class-pill').forEach(p=>p.remove());
-  // Reset empty-slot and hints for all visible cells
+
+  // Reset all cells — show hint, remove occupied marker
   document.querySelectorAll('.day-cell').forEach(cell=>{
     if(cell.style.display==='none')return;
-    cell.classList.add('empty-slot');
     const hint=cell.querySelector('.empty-hint');
     if(hint)hint.style.display='';
   });
 
+  // Zbieramy zajęcia per (dzień, godzina) żeby obsłużyć nakładające się sloty
+  // (np. dwa kafelki w tej samej komórce godzinowej)
+  const cellClasses={}; // key: "day-hour" → [cls,...]
   classes.forEach((cls,idx)=>{
     const d=getDay(cls);
     if(!visDays.includes(d))return;
-    const cell=document.querySelector(`.day-cell[data-day="${d}"][data-hour="${cls.hour}"]`);
-    if(!cell||cell.style.display==='none')return;
-    cell.classList.remove('empty-slot');
+    const key=`${d}-${cls.hour}`;
+    if(!cellClasses[key]) cellClasses[key]=[];
+    cellClasses[key].push({cls,idx});
+  });
+
+  Object.entries(cellClasses).forEach(([key,items])=>{
+    const [dayStr,hourStr]=key.split('-');
+    const cell=document.querySelector(`.day-cell[data-day="${dayStr}"][data-hour="${hourStr}"]`);
+    if(!cell||cell.style.height==='0px')return;
+
+    // Ukryj hint gdy są zajęcia
     const hint=cell.querySelector('.empty-hint');
     if(hint)hint.style.display='none';
-    cell.appendChild(makePill(cls,idx));
+
+    // Sortuj: :00 przed :30
+    items.sort((a,b)=>{
+      const ma=parseInt(a.cls.minute||0), mb=parseInt(b.cls.minute||0);
+      return ma-mb;
+    });
+
+    // Czy jest więcej niż jeden slot w tej komórce? → układamy side-by-side
+    const sameMinGroups={};
+    items.forEach(({cls,idx})=>{
+      const m=String(cls.minute||'00');
+      if(!sameMinGroups[m]) sameMinGroups[m]=[];
+      sameMinGroups[m].push({cls,idx});
+    });
+
+    items.forEach(({cls,idx})=>{
+      const m=String(cls.minute||'00');
+      const group=sameMinGroups[m];
+      const posInGroup=group.findIndex(x=>x.idx===idx);
+      const groupSize=group.length;
+      cell.appendChild(makePill(cls,idx,posInGroup,groupSize));
+    });
   });
+
   updateClassList();
   document.getElementById('class-count').textContent=classes.length;
 }
@@ -847,17 +891,55 @@ function makeTimeStr(hour,minute,duration){
   return `${hour}:${String(minute||'0').padStart(2,'0')}–${Math.floor(sm/60)}:${String(sm%60).padStart(2,'0')}`;
 }
 
-function makePill(cls,idx){
+// ROW_H czytamy z CSS variable --row-h żeby druk mógł ustawić inną wartość
+function getRowH(){
+  return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--row-h'))||60;
+}
+
+function makePill(cls,idx,posInGroup=0,groupSize=1){
   const pill=document.createElement('div');
-  pill.className='class-pill';
   const color=catColor(cls.cat);
-  pill.style.cssText=`background:${color}!important;background-color:${color}!important`;
-  const d=getDay(cls);
+  const minute=parseInt(cls.minute||0);
+  const duration=parseInt(cls.duration||50);
+
+  // Pozycja pionowa: top = (minute/60) * ROW_H px
+  const ROW_H=getRowH();
+  const topPx=(minute/60)*ROW_H;
+  // Wysokość kafelka: proporcjonalna do czasu trwania
+  // Maksymalnie do końca komórki (ROW_H - topPx) żeby nie nakrywał kolejnego wiersza
+  const naturalH=(duration/60)*ROW_H - 2;
+  const maxH=ROW_H - topPx - 1; // zostaw 1px na border
+  const heightPx=Math.max(18, Math.min(naturalH, maxH));
+
+  // Pozycja pozioma dla wielu zajęć w tym samym :mm
+  const GAP=2;
+  const totalGap=GAP*(groupSize-1)+4; // 4px margines zewnętrzny
+  const colW=`calc((100% - ${totalGap}px) / ${groupSize})`;
+  const leftCalc=posInGroup===0
+    ? `2px`
+    : `calc(2px + ${posInGroup} * ((100% - ${totalGap}px) / ${groupSize} + ${GAP}px))`;
+
+  // pill-tiny: zajęcia krótkie (<20min) lub małe kafelki (<22px wysokości)
+  const isTiny=heightPx<22||duration<=15;
+  pill.className='class-pill'+(isTiny?' pill-tiny':'');
+  pill.style.cssText=`
+    background:${color}!important;
+    background-color:${color}!important;
+    top:${topPx}px;
+    height:${heightPx}px;
+    width:${colW};
+    left:${leftCalc};
+    right:auto;
+  `;
+
   const timeStr=makeTimeStr(cls.hour,cls.minute||'00',cls.duration);
+  const showMeta=heightPx>=22;    // pokaż meta gdy jest wystarczająco miejsca
+  const showZone=heightPx>=34&&cls.zone; // pokaż strefę przy wyższych kafelkach
+
   pill.innerHTML=`
     <div class="pill-name">${cls.name}</div>
-    <div class="pill-meta">${timeStr} · ${cls.duration}min · ${cls.capacity}os.${cls.instructor?'<br>'+cls.instructor:''}</div>
-    ${cls.zone?`<div class="pill-zone">📍 ${cls.zone}</div>`:''}
+    ${showMeta?`<div class="pill-meta">${timeStr} · ${cls.duration}min · ${cls.capacity}os.${cls.instructor?'<br>'+cls.instructor:''}</div>`:''}
+    ${showZone?`<div class="pill-zone">${cls.zone}</div>`:''}
     <div class="pill-actions">
       <button class="pill-btn" title="Edytuj" onclick="openEdit(${idx},null,null,null,event)">✎</button>
       <button class="pill-btn" style="background:rgba(180,0,0,.4)" title="Usuń" onclick="deleteClass(${idx},event)">×</button>
