@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>XFG — Builder Grafiku Zajęć</title>
+<title>Builder Grafiku Zajęć</title>
 <link href="https://fonts.googleapis.com/css2?family=HK+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
 <style>
@@ -70,15 +70,18 @@ body{font-family:var(--font);background:var(--gray-bg);color:var(--xnavy);min-he
 .sch-logo{font-weight:800;font-size:18px;color:rgba(255,255,255,.7)}
 .sch-logo b{color:var(--xred)}
 .sch-accent{height:3px;background:linear-gradient(90deg,var(--xred),var(--xblue),var(--xnavy))}
-/* ── GRID SCHEDULE ──────────────────────────────────────────── */
 .sch-grid{display:grid;grid-template-columns:56px repeat(7,1fr)}
+.sch-body{display:flex;flex-direction:row;overflow:visible;}
+.time-col-body{width:56px;flex-shrink:0;display:flex;flex-direction:column;background:var(--xnavy);}
+.day-col-wrap{flex:1;position:relative;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:visible;border-right:1px solid var(--gray-line);}
+.day-col-wrap:last-child{border-right:none;}
+.day-col-wrap.weekend{background:rgba(5,45,70,.03);}
+.day-col-wrap.weekend-first{border-left:2px solid rgba(100,130,170,.3)!important}
 .day-hdr{background:var(--xnavy);color:white;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;text-align:center;padding:8px 3px;border-right:1px solid rgba(255,255,255,.06)}
 .day-hdr.time-col{font-size:9px;color:rgba(255,255,255,.4);font-weight:500}
 .day-hdr.weekend{background:#0a2438}
 .day-hdr:last-child{border-right:none}
 
-/* Kolumna godzin — każdy wiersz = 1 godzina */
-/* ROW_HEIGHT = wysokość jednej godziny */
 :root{--row-h:72px}
 
 .time-label{
@@ -88,40 +91,41 @@ body{font-family:var(--font);background:var(--gray-bg);color:var(--xnavy);min-he
   line-height:1;height:var(--row-h);padding-top:6px;
 }
 
-/* Komórka dnia — kontener całej kolumny danego dnia w danej godzinie
-   Nie ma tu kafelków bezpośrednio; kafelki są pozycjonowane absolutnie
-   w .day-col-wrap który jest nadrzędny i ogarnia wszystkie godziny */
 .day-cell{
   border-right:1px solid var(--gray-line);
   border-top:1px solid var(--gray-line);
   height:var(--row-h);
   position:relative;
-  overflow:hidden; /* kafelki NIE wychodzą poza swój wiersz godzinowy */
+  overflow:visible;
+  pointer-events:none;
 }
 .day-cell.weekend{background:rgba(5,45,70,.03)}
-/* separator SB/ND — oznaczamy przez dataset w JS zamiast :first-of-type */
 .day-cell.weekend-first{border-left:2px solid rgba(100,130,170,.3)!important}
 .day-hdr.weekend-first{border-left:2px solid rgba(255,255,255,.25)!important}
 .day-cell:last-child{border-right:none}
 
-/* Linia :30 wewnątrz każdego wiersza */
 .day-cell::after{
   content:'';position:absolute;
   top:50%;left:0;right:0;
   border-top:1px dashed rgba(180,190,210,.35);
-  pointer-events:none;z-index:0;
+  pointer-events:none;z-index:1;
 }
 
-/* empty-hint */
+.day-col-wrap{
+  position:relative;
+  overflow:hidden;
+  overflow-x:hidden;
+  overflow-y:visible;
+  display:flex;
+  flex-direction:column;
+}
+
 .empty-hint{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:16px;color:var(--gray-line);cursor:pointer;transition:color .15s;z-index:1;
 }
 .empty-hint:hover{color:var(--xblue)}
 
-/* ── KAFELKI (absolute positioning) ──────────────────────────── */
-/* Każdy kafelek jest pozycjonowany absolutnie wewnątrz .day-cell
-   przez JS: top = (minute/60)*100% , height = (duration/60)*100%  */
 .class-pill{
   position:absolute;
   left:2px;right:2px;
@@ -227,128 +231,76 @@ body{font-family:var(--font);background:var(--gray-bg);color:var(--xnavy);min-he
 .modal-footer{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
 
 @media print{
-  @page{margin:5mm 7mm;size:A4 landscape}
-
-  /* JS reads this via getComputedStyle to size pills */
-  :root{--row-h: 52px !important}
-
+  @page{margin:6mm 8mm;size:A4 landscape}
+  :root{--row-h:48px!important}
   html,body{
     width:100%!important;height:auto!important;overflow:visible!important;
     background:white!important;display:block!important;
     -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
-
-  #topbar,#sidebar,#canvas-toolbar,#settings-panel,
-  .legend,.modal-overlay,.pill-actions,.empty-hint{display:none!important}
-
+  #topbar,#sidebar,#canvas-toolbar,#settings-panel,.legend,.modal-overlay,.pill-actions,.empty-hint{display:none!important}
   #app{display:block!important;height:auto!important;overflow:visible!important}
-
-  #canvas-wrap{
-    display:block!important;width:100%!important;height:auto!important;
-    overflow:visible!important;padding:0!important;margin:0!important;background:white!important;
-  }
-
-  #schedule{
-    width:100%!important;max-width:none!important;margin:0!important;
-    border-radius:0!important;box-shadow:none!important;border:none!important;
-  }
-
-  /* ── HEADER ──────────────────────────────────────── */
-  .sch-header{
-    padding:7px 14px 6px!important;
-    background:#052d46!important;
-    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
-  }
-  .sch-pretitle{font-size:7px!important;letter-spacing:2px!important;color:#7dc4e8!important;margin-bottom:1px!important}
-  .sch-maintitle{font-size:19px!important;line-height:1!important;color:#fff!important;letter-spacing:.5px!important}
+  #canvas-wrap{padding:0!important;background:white!important;display:block!important;height:auto!important;overflow:visible!important}
+  #schedule{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;border:none!important}
+  .sch-header{padding:8px 14px 7px!important;background:#052d46!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .sch-pretitle{font-size:7px!important;letter-spacing:2px!important;color:#7dc4e8!important}
+  .sch-maintitle{font-size:18px!important;line-height:1!important;color:#fff!important}
   .sch-maintitle span{color:#c80000!important}
-  .sch-logo img{height:24px!important;filter:brightness(0) invert(1)!important}
   .sch-accent{height:2px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-
-  /* ── GRID ────────────────────────────────────────── */
-  .sch-grid{display:grid!important;width:100%!important;overflow:visible!important}
-
-  /* ── NAGŁÓWKI DNI ────────────────────────────────── */
+  /* Grid nagłówków */
+  .sch-grid{display:grid!important;width:100%!important}
   .day-hdr{
-    background:#052d46!important;color:#fff!important;
-    font-size:7.5px!important;font-weight:700!important;
-    letter-spacing:.7px!important;padding:5px 2px!important;text-align:center!important;
-    border-right:1px solid rgba(255,255,255,.2)!important;
-    border-left:none!important;border-top:none!important;border-bottom:none!important;
+    background:#052d46!important;color:#fff!important;font-size:7px!important;
+    font-weight:700!important;letter-spacing:.6px!important;padding:4px 2px!important;
+    text-align:center!important;border-right:1px solid rgba(255,255,255,.2)!important;
     -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
   .day-hdr:last-child{border-right:none!important}
-  .day-hdr.weekend{
-    background:#0d2d40!important;
-    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
-  }
+  .day-hdr.weekend{background:#0d2d40!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   .day-hdr.weekend-first{border-left:2px solid rgba(255,255,255,.3)!important}
-  .day-hdr.time-col{font-size:6px!important;color:rgba(255,255,255,.5)!important;font-weight:400!important;border-right:none!important}
-
-  /* ── ETYKIETY GODZIN ─────────────────────────────── */
+  .day-hdr.time-col{font-size:6px!important;color:rgba(255,255,255,.5)!important;border-right:none!important}
+  .sch-body{display:flex!important;flex-direction:row!important;width:100%!important;overflow:visible!important}
+  .time-col-body{
+    width:56px!important;flex-shrink:0!important;display:flex!important;flex-direction:column!important;
+    background:#052d46!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+  }
   .time-label{
-    height:52px!important;
+    box-sizing:border-box!important;flex-shrink:0!important;
     background:#052d46!important;color:rgba(255,255,255,.85)!important;
-    font-size:8px!important;font-weight:600!important;
-    display:flex!important;align-items:flex-start!important;
-    justify-content:center!important;padding-top:4px!important;
-    border-top:1px solid rgba(255,255,255,.15)!important;
-    border-right:none!important;border-left:none!important;border-bottom:none!important;
+    font-size:7.5px!important;font-weight:600!important;
+    display:flex!important;align-items:flex-start!important;justify-content:center!important;
+    padding-top:3px!important;border-top:1px solid rgba(255,255,255,.15)!important;
     -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
-
-  /* ── KOMÓRKI ─────────────────────────────────────── */
-  .day-cell{
-    height:52px!important;
-    padding:0!important;background:#ffffff!important;
-    position:relative!important;
-    overflow:hidden!important;  /* KLUCZOWE: nie pozwala kafelkom nakrywać sąsiednie wiersze */
-    border-top:1px solid #D1D9E4!important;
+  .day-col-wrap{
+    flex:1!important;min-width:0!important;position:relative!important;
+    overflow:visible!important;
     border-right:1px solid #D1D9E4!important;
-    border-left:none!important;border-bottom:none!important;
-    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
   }
-  .day-cell:last-child{border-right:none!important}
-  /* linia :30 */
+  .day-col-wrap:last-child{border-right:none!important}
+  .day-col-wrap.weekend-first{border-left:2px solid #B4C2D2!important}
+  .day-cell{
+    box-sizing:border-box!important;padding:0!important;
+    background:transparent!important;position:relative!important;
+    overflow:visible!important;
+    border-top:1px solid #D1D9E4!important;
+    border-right:none!important;border-left:none!important;border-bottom:none!important;
+  }
+  .day-cell.weekend{background:#F6F8FB!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   .day-cell::after{
-    content:''!important;position:absolute!important;
-    top:50%!important;left:0!important;right:0!important;
-    border-top:1px dashed rgba(180,190,210,.3)!important;
-    pointer-events:none!important;z-index:0!important;
+    content:''!important;position:absolute!important;top:50%!important;left:0!important;right:0!important;
+    border-top:1px dashed rgba(180,190,210,.25)!important;pointer-events:none!important;
   }
-  .day-cell.weekend{
-    background:#F6F8FB!important;
-    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
-  }
-  /* Separator SB/ND — dodawany przez JS (.weekend-first) */
-  .day-cell.weekend-first{border-left:2px solid #B4C2D2!important}
-
-  /* ── KAFELKI ─────────────────────────────────────── */
   .class-pill{
-    position:absolute!important;
-    padding:2px 4px 2px 5px!important;
-    border-radius:3px!important;
-    border-left:3px solid rgba(0,0,0,.18)!important;
-    box-shadow:none!important;transform:none!important;
-    overflow:hidden!important;
+    position:absolute!important;padding:2px 4px 2px 5px!important;
+    border-radius:3px!important;border-left:3px solid rgba(0,0,0,.18)!important;
+    box-shadow:none!important;transform:none!important;overflow:hidden!important;
     -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
-    z-index:2!important;box-sizing:border-box!important;
+    z-index:3!important;box-sizing:border-box!important;
   }
-  .pill-name{
-    font-size:7.5px!important;line-height:1.15!important;font-weight:800!important;
-    color:#fff!important;white-space:nowrap!important;
-    overflow:hidden!important;text-overflow:ellipsis!important;
-  }
-  .pill-meta{
-    font-size:6.5px!important;line-height:1.25!important;margin-top:1px!important;
-    color:rgba(255,255,255,.92)!important;white-space:nowrap!important;
-    overflow:hidden!important;text-overflow:ellipsis!important;
-  }
-  .pill-zone{
-    font-size:6px!important;line-height:1.2!important;margin-top:1px!important;
-    color:rgba(255,255,255,.82)!important;white-space:nowrap!important;
-    overflow:hidden!important;text-overflow:ellipsis!important;
-  }
+  .pill-name{font-size:7px!important;line-height:1.15!important;font-weight:800!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  .pill-meta{font-size:6px!important;line-height:1.25!important;margin-top:1px!important;color:rgba(255,255,255,.9)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  .pill-zone{font-size:5.5px!important;line-height:1.2!important;margin-top:1px!important;color:rgba(255,255,255,.8)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
   .class-pill.pill-tiny .pill-meta,.class-pill.pill-tiny .pill-zone{display:none!important}
 }
 </style>
@@ -423,6 +375,7 @@ body{font-family:var(--font);background:var(--gray-bg);color:var(--xnavy);min-he
     </div>
     <div class="sch-accent"></div>
     <div class="sch-grid" id="sch-grid"></div>
+    <div class="sch-body" id="sch-body"></div>
     <div class="legend" id="legend"></div>
   </div>
 </div>
@@ -773,112 +726,159 @@ function toggleVisDay(el){
 }
 
 function initGrid(){
-  const grid=document.getElementById('sch-grid'); grid.innerHTML='';
-  const hours=getVisHours(); const nCols=visDays.length;
-  grid.style.gridTemplateColumns=`56px repeat(${nCols},1fr)`;
+  const grid=document.getElementById('sch-grid');
+  let body=document.getElementById('sch-body');
+  grid.innerHTML='';
+  if(body) body.innerHTML='';
 
+  const hours=getVisHours();
+  const nCols=visDays.length;
   const hideEmpty=document.getElementById('set-hide-empty')?.checked;
 
-  // Nagłówki dni
-  const thT=document.createElement('div'); thT.className='day-hdr time-col'; thT.textContent='godz.'; grid.appendChild(thT);
+  const visibleHours=hours.filter(hour=>{
+    if(!hideEmpty) return true;
+    return classes.some(c=>{
+      const d=c.day!==undefined?c.day:(Array.isArray(c.days)?c.days[0]:0);
+      return c.hour===hour&&visDays.includes(d);
+    });
+  });
+  window._visibleHours=visibleHours;
+
+  grid.style.gridTemplateColumns=`56px repeat(${nCols},1fr)`;
+  const thT=document.createElement('div');
+  thT.className='day-hdr time-col'; thT.textContent='godz.';
+  grid.appendChild(thT);
+
   let firstWeekendSeen=false;
   visDays.forEach(di=>{
     const th=document.createElement('div');
     const isWeekend=di>=5;
     let cls='day-hdr'+(isWeekend?' weekend':'');
     if(isWeekend&&!firstWeekendSeen){cls+=' weekend-first';firstWeekendSeen=true;}
-    th.className=cls; th.textContent=DAYS[di]; grid.appendChild(th);
+    th.className=cls; th.textContent=DAYS[di];
+    grid.appendChild(th);
   });
 
-  // Wiersze godzinowe — każda komórka to 1h slot
-  hours.forEach(hour=>{
-    const hourHasClasses=classes.some(c=>{
-      const d=c.day!==undefined?c.day:(Array.isArray(c.days)?c.days[0]:0);
-      return c.hour===hour&&visDays.includes(d);
-    });
-    const hideThisRow=hideEmpty&&!hourHasClasses;
+  if(!body){
+    body=document.createElement('div');
+    body.id='sch-body';
+    body.className='sch-body';
+    grid.parentElement.insertBefore(body, grid.nextSibling);
+  }
 
+  const timeCol=document.createElement('div');
+  timeCol.className='time-col-body';
+  visibleHours.forEach(hour=>{
     const tl=document.createElement('div');
-    tl.className='time-label'+(hourHasClasses?'':' empty-row');
-    // Ukryj przez height:0 zamiast display:none — grid pozostaje spójny
-    if(hideThisRow){tl.style.cssText='height:0;overflow:hidden;border:none;padding:0;min-height:0';}
+    tl.className='time-label';
+    tl.style.height=getRowH()+'px';
+    tl.style.minHeight=getRowH()+'px';
+    tl.style.flexShrink='0';
     tl.textContent=hour+':00';
-    grid.appendChild(tl);
+    timeCol.appendChild(tl);
+  });
+  body.appendChild(timeCol);
 
-    visDays.forEach(di=>{
+  firstWeekendSeen=false;
+  visDays.forEach(di=>{
+    const isWknd=di>=5;
+    const wkndFirst=isWknd&&!firstWeekendSeen;
+    if(isWknd) firstWeekendSeen=true;
+
+    const wrap=document.createElement('div');
+    wrap.className='day-col-wrap'+(wkndFirst?' weekend-first':'');
+    wrap.dataset.day=di;
+    if(isWknd) wrap.classList.add('weekend');
+
+    visibleHours.forEach(hour=>{
       const cell=document.createElement('div');
-      const isWknd=di>=5;
-      const wkndFirst=isWknd&&(visDays.indexOf(di)>0?!visDays.slice(0,visDays.indexOf(di)).some(x=>x>=5):true);
-      cell.className='day-cell'+(isWknd?' weekend':'')+(wkndFirst?' weekend-first':'');
-      if(hideThisRow){cell.style.cssText='height:0;overflow:hidden;border:none;padding:0;min-height:0';}
+      cell.className='day-cell'+(isWknd?' weekend':'');
       cell.dataset.day=di;
       cell.dataset.hour=hour;
-      // empty-hint otwiera modal z godziną :00 lub :30 zależnie od kliku
-      const hint=document.createElement('div'); hint.className='empty-hint'; hint.textContent='+';
-      hint.onclick=(e)=>{
-        e.stopPropagation();
-        openEdit(null,di,hour,'00');
-      };
+      cell.style.height=getRowH()+'px';
+      cell.style.pointerEvents='auto';
+
+      const hint=document.createElement('div');
+      hint.className='empty-hint'; hint.textContent='+';
+      hint.onclick=e=>{e.stopPropagation();openEdit(null,di,hour,'00');};
       cell.appendChild(hint);
-      cell.onclick=e=>{ if(e.target===cell||e.target===hint) openEdit(null,di,hour,'00'); };
-      grid.appendChild(cell);
+      cell.onclick=e=>{if(e.target===cell||e.target===hint)openEdit(null,di,hour,'00');};
+      wrap.appendChild(cell);
     });
+
+    body.appendChild(wrap);
   });
+
   renderAllClasses(); buildLegend();
 }
+
 
 function getDay(cls){ return cls.day!==undefined?cls.day:(Array.isArray(cls.days)?cls.days[0]:0); }
 
 function renderAllClasses(){
   document.querySelectorAll('.class-pill').forEach(p=>p.remove());
 
-  // Reset all cells — show hint, remove occupied marker
   document.querySelectorAll('.day-cell').forEach(cell=>{
-    if(cell.style.display==='none')return;
     const hint=cell.querySelector('.empty-hint');
     if(hint)hint.style.display='';
   });
 
-  // Zbieramy zajęcia per (dzień, godzina) żeby obsłużyć nakładające się sloty
-  // (np. dwa kafelki w tej samej komórce godzinowej)
-  const cellClasses={}; // key: "day-hour" → [cls,...]
+  const visHours=window._visibleHours||getVisHours();
+  const ROW_H=getRowH();
+
+  const byDay={};
   classes.forEach((cls,idx)=>{
     const d=getDay(cls);
     if(!visDays.includes(d))return;
-    const key=`${d}-${cls.hour}`;
-    if(!cellClasses[key]) cellClasses[key]=[];
-    cellClasses[key].push({cls,idx});
+    if(!byDay[d]) byDay[d]=[];
+    byDay[d].push({cls,idx});
   });
 
-  Object.entries(cellClasses).forEach(([key,items])=>{
-    const [dayStr,hourStr]=key.split('-');
-    const cell=document.querySelector(`.day-cell[data-day="${dayStr}"][data-hour="${hourStr}"]`);
-    if(!cell||cell.style.height==='0px')return;
+  Object.entries(byDay).forEach(([dayStr,items])=>{
+    const di=parseInt(dayStr);
+    const wrap=document.querySelector(`.day-col-wrap[data-day="${di}"]`);
+    if(!wrap) return;
 
-    // Ukryj hint gdy są zajęcia
-    const hint=cell.querySelector('.empty-hint');
-    if(hint)hint.style.display='none';
-
-    // Sortuj: :00 przed :30
     items.sort((a,b)=>{
-      const ma=parseInt(a.cls.minute||0), mb=parseInt(b.cls.minute||0);
-      return ma-mb;
+      const ta=parseInt(a.cls.hour)*60+parseInt(a.cls.minute||0);
+      const tb=parseInt(b.cls.hour)*60+parseInt(b.cls.minute||0);
+      return ta-tb;
     });
 
-    // Czy jest więcej niż jeden slot w tej komórce? → układamy side-by-side
-    const sameMinGroups={};
+    const sameStartGroups={};
     items.forEach(({cls,idx})=>{
-      const m=String(cls.minute||'00');
-      if(!sameMinGroups[m]) sameMinGroups[m]=[];
-      sameMinGroups[m].push({cls,idx});
+      const key=`${cls.hour}-${parseInt(cls.minute||0)}`;
+      if(!sameStartGroups[key]) sameStartGroups[key]=[];
+      sameStartGroups[key].push({cls,idx});
     });
 
     items.forEach(({cls,idx})=>{
-      const m=String(cls.minute||'00');
-      const group=sameMinGroups[m];
+      const key=`${cls.hour}-${parseInt(cls.minute||0)}`;
+      const group=sameStartGroups[key];
       const posInGroup=group.findIndex(x=>x.idx===idx);
-      const groupSize=group.length;
-      cell.appendChild(makePill(cls,idx,posInGroup,groupSize));
+
+      const rowIdx=visHours.indexOf(cls.hour);
+      if(rowIdx===-1) return; // godzina ukryta
+
+      const minute=parseInt(cls.minute||0);
+      const topPx=rowIdx*ROW_H + (minute/60)*ROW_H;
+      const duration=parseInt(cls.duration||50);
+      const heightPx=Math.max(20,(duration/60)*ROW_H - 2);
+
+      const pill=makePill(cls,idx,topPx,heightPx,posInGroup,group.length);
+
+      const startRowIdx=rowIdx;
+      const endRowIdx=Math.min(
+        Math.floor((topPx+heightPx)/ROW_H),
+        visHours.length-1
+      );
+      for(let r=startRowIdx;r<=endRowIdx;r++){
+        const cell=wrap.querySelector(`.day-cell[data-hour="${visHours[r]}"]`);
+        const hint=cell?.querySelector('.empty-hint');
+        if(hint) hint.style.display='none';
+      }
+
+      wrap.appendChild(pill);
     });
   });
 
@@ -891,50 +891,36 @@ function makeTimeStr(hour,minute,duration){
   return `${hour}:${String(minute||'0').padStart(2,'0')}–${Math.floor(sm/60)}:${String(sm%60).padStart(2,'0')}`;
 }
 
-// ROW_H czytamy z CSS variable --row-h żeby druk mógł ustawić inną wartość
 function getRowH(){
-  return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--row-h'))||60;
+  const inline=document.documentElement.style.getPropertyValue('--row-h');
+  if(inline&&parseInt(inline)) return parseInt(inline);
+  const computed=getComputedStyle(document.documentElement).getPropertyValue('--row-h');
+  return parseInt(computed)||72;
 }
+const SCREEN_ROW_H=72;
+const PRINT_ROW_H=48;
 
-function makePill(cls,idx,posInGroup=0,groupSize=1){
+function makePill(cls,idx,topPx,heightPx,posInGroup=0,groupSize=1){
   const pill=document.createElement('div');
   const color=catColor(cls.cat);
-  const minute=parseInt(cls.minute||0);
   const duration=parseInt(cls.duration||50);
 
-  // Pozycja pionowa: top = (minute/60) * ROW_H px
-  const ROW_H=getRowH();
-  const topPx=(minute/60)*ROW_H;
-  // Wysokość kafelka: proporcjonalna do czasu trwania
-  // Maksymalnie do końca komórki (ROW_H - topPx) żeby nie nakrywał kolejnego wiersza
-  const naturalH=(duration/60)*ROW_H - 2;
-  const maxH=ROW_H - topPx - 1; // zostaw 1px na border
-  const heightPx=Math.max(18, Math.min(naturalH, maxH));
-
-  // Pozycja pozioma dla wielu zajęć w tym samym :mm
   const GAP=2;
-  const totalGap=GAP*(groupSize-1)+4; // 4px margines zewnętrzny
-  const colW=`calc((100% - ${totalGap}px) / ${groupSize})`;
-  const leftCalc=posInGroup===0
-    ? `2px`
-    : `calc(2px + ${posInGroup} * ((100% - ${totalGap}px) / ${groupSize} + ${GAP}px))`;
+  const outerPad=2;
+  const colW=`calc((100% - ${outerPad*2+GAP*(groupSize-1)}px) / ${groupSize})`;
+  const leftPx=posInGroup===0
+    ? `${outerPad}px`
+    : `calc(${outerPad}px + ${posInGroup}*((100% - ${outerPad*2+GAP*(groupSize-1)}px)/${groupSize} + ${GAP}px))`;
 
-  // pill-tiny: zajęcia krótkie (<20min) lub małe kafelki (<22px wysokości)
-  const isTiny=heightPx<22||duration<=15;
+  const isTiny=heightPx<26;
   pill.className='class-pill'+(isTiny?' pill-tiny':'');
-  pill.style.cssText=`
-    background:${color}!important;
-    background-color:${color}!important;
-    top:${topPx}px;
-    height:${heightPx}px;
-    width:${colW};
-    left:${leftCalc};
-    right:auto;
-  `;
+  pill.style.cssText=`background:${color}!important;background-color:${color}!important;`+
+    `top:${topPx}px;height:${heightPx}px;`+
+    `width:${colW};left:${leftPx};right:auto;z-index:3;`;
 
   const timeStr=makeTimeStr(cls.hour,cls.minute||'00',cls.duration);
-  const showMeta=heightPx>=22;    // pokaż meta gdy jest wystarczająco miejsca
-  const showZone=heightPx>=34&&cls.zone; // pokaż strefę przy wyższych kafelkach
+  const showMeta=heightPx>=28;
+  const showZone=heightPx>=44&&cls.zone;
 
   pill.innerHTML=`
     <div class="pill-name">${cls.name}</div>
@@ -1246,7 +1232,6 @@ function loadSample(){
     {name:'Zdrowy kręgosłup',instructor:'Piotr Bojanowski',zone:'Strefa Funkcjonalna',hour:'10',minute:'00',duration:'50',capacity:'18',cat:'mind',day:3},
     {name:'X START',instructor:'Maciej Maciszewski',zone:'Sala Fitness',hour:'11',minute:'00',duration:'60',capacity:'6',cat:'xstart',day:2},
     {name:'Pilates',instructor:'Aleksandra Przanowska',zone:'Strefa Funkcjonalna',hour:'12',minute:'00',duration:'50',capacity:'14',cat:'mind',day:0},
-    {name:'Brzuch+stretch',instructor:'Patrycja Rogowska',zone:'Sala Główna',hour:'17',minute:'00',duration:'50',capacity:'18',cat:'strength',day:0},
     {name:'Power Cross',instructor:'Piotr Bojanowski',zone:'Sala Główna',hour:'17',minute:'00',duration:'50',capacity:'18',cat:'spec',day:1},
     {name:'Zumba®',instructor:'Dawid Komorowski',zone:'Studio',hour:'18',minute:'00',duration:'50',capacity:'18',cat:'dance',day:0},
     {name:'Zumba®',instructor:'Dawid Komorowski',zone:'Studio',hour:'18',minute:'00',duration:'50',capacity:'18',cat:'dance',day:2},
