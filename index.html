@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Builder Grafiku Zajęć</title>
+<title>XFG — Builder Grafiku Zajęć</title>
 <link href="https://fonts.googleapis.com/css2?family=HK+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
 <style>
@@ -144,7 +144,6 @@ body{font-family:var(--font);background:var(--gray-bg);color:var(--xnavy);min-he
 .pill-name{font-weight:800;font-size:11px;color:white!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill-meta{font-size:8.5px;color:rgba(255,255,255,.9)!important;margin-top:1px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill-zone{font-size:8px;color:rgba(255,255,255,.78)!important;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* małe kafelki (<30min): ukryj meta żeby nie przelewać */
 .class-pill.pill-tiny .pill-meta{display:none}
 .class-pill.pill-tiny .pill-zone{display:none}
 .class-pill.pill-tiny .pill-name{font-size:10px}
@@ -247,7 +246,6 @@ body{font-family:var(--font);background:var(--gray-bg);color:var(--xnavy);min-he
   .sch-maintitle{font-size:18px!important;line-height:1!important;color:#fff!important}
   .sch-maintitle span{color:#c80000!important}
   .sch-accent{height:2px!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-  /* Grid nagłówków */
   .sch-grid{display:grid!important;width:100%!important}
   .day-hdr{
     background:#052d46!important;color:#fff!important;font-size:7px!important;
@@ -503,15 +501,15 @@ const ALL_HOURS=['6','7','8','9','10','11','12','13','14','15','16','17','18','1
 const DB_URL='https://raw.githubusercontent.com/SeifR0192/Grafik-Fitness/main/descriptions.json';
 
 const FALLBACK_CATEGORIES=[
-  {id:'mind',    label:'Body & Mind',    color:'#5B8DD9'},
-  {id:'dance',   label:'Taneczne',       color:'#D4559A'},
-  {id:'spec',    label:'Specjalist.',    color:'#D4701F'},
-  {id:'cycling', label:'Rowerowe',       color:'#2AA68C'},
-  {id:'cardio',  label:'Cardio',         color:'#C8292B'},
-  {id:'strength',label:'Wzmacniające',   color:'#4C6EAA'},
-  {id:'express', label:'Express',        color:'#E0A020'},
-  {id:'outdoor', label:'Outdoor',        color:'#3A9E5F'},
-  {id:'xstart',  label:'X Start',        color:'#052d46'},
+  {id:'cardio',  label:'Cardio',         color:'#C8292B', sortOrder:10},
+  {id:'spec',    label:'Specjalist.',    color:'#D4701F', sortOrder:20},
+  {id:'express', label:'Express',        color:'#E0A020', sortOrder:30},
+  {id:'outdoor', label:'Outdoor',        color:'#3A9E5F', sortOrder:40},
+  {id:'cycling', label:'Rowerowe',       color:'#2AA68C', sortOrder:50},
+  {id:'mind',    label:'Body & Mind',    color:'#5B8DD9', sortOrder:60},
+  {id:'strength',label:'Wzmacniające',   color:'#4C6EAA', sortOrder:70},
+  {id:'xstart',  label:'X Start',        color:'#052d46', sortOrder:90},
+  {id:'dance',   label:'Taneczne',       color:'#D4559A', sortOrder:110},
 ];
 
 let CATEGORIES=[...FALLBACK_CATEGORIES];
@@ -541,6 +539,7 @@ async function loadClassCatalog(){
       const usedCats=new Set(data.entries.map(e=>e.cat));
       CATEGORIES=FALLBACK_CATEGORIES.filter(cat=>usedCats.has(cat.id));
     }
+    CATEGORIES.sort((a,b)=>(a.sortOrder??500)-(b.sortOrder??500));
 
     CLASS_NAMES={};
 
