@@ -1,51 +1,60 @@
 {
   "version": 1,
-  "savedAt": "2026-07-29T07:28:21.468Z",
+  "savedAt": "2026-07-29T09:30:00.883Z",
   "categories": [
     {
-      "id": "mind",
-      "label": "Body & Mind",
-      "color": "#5B8DD9"
-    },
-    {
-      "id": "dance",
-      "label": "Taneczne",
-      "color": "#D4559A"
+      "id": "cardio",
+      "label": "Cardio",
+      "color": "#C8292B",
+      "sortOrder": 10
     },
     {
       "id": "spec",
       "label": "Specjalistyczne",
-      "color": "#D4701F"
-    },
-    {
-      "id": "cycling",
-      "label": "Rowerowe",
-      "color": "#2AA68C"
-    },
-    {
-      "id": "cardio",
-      "label": "Cardio",
-      "color": "#C8292B"
-    },
-    {
-      "id": "strength",
-      "label": "Wzmacniające",
-      "color": "#4C6EAA"
+      "color": "#D4701F",
+      "sortOrder": 20
     },
     {
       "id": "express",
       "label": "Express Class",
-      "color": "#E0A020"
+      "color": "#E0A020",
+      "sortOrder": 30
     },
     {
       "id": "outdoor",
       "label": "Outdoor",
-      "color": "#3A9E5F"
+      "color": "#3A9E5F",
+      "sortOrder": 40
+    },
+    {
+      "id": "cycling",
+      "label": "Rowerowe",
+      "color": "#2AA68C",
+      "sortOrder": 50
+    },
+    {
+      "id": "mind",
+      "label": "Body & Mind",
+      "color": "#5B8DD9",
+      "sortOrder": 60
+    },
+    {
+      "id": "strength",
+      "label": "Wzmacniające",
+      "color": "#4C6EAA",
+      "sortOrder": 70
     },
     {
       "id": "xstart",
       "label": "X Start",
-      "color": "#052d46"
+      "color": "#052d46",
+      "sortOrder": 90
+    },
+    {
+      "id": "dance",
+      "label": "Taneczne",
+      "color": "#D4559A",
+      "sortOrder": 110
     }
   ],
   "entries": [
