@@ -1,62 +1,6 @@
 {
   "version": 1,
-  "savedAt": "2026-07-29T09:30:00.883Z",
-  "categories": [
-    {
-      "id": "cardio",
-      "label": "Cardio",
-      "color": "#C8292B",
-      "sortOrder": 10
-    },
-    {
-      "id": "spec",
-      "label": "Specjalistyczne",
-      "color": "#D4701F",
-      "sortOrder": 20
-    },
-    {
-      "id": "express",
-      "label": "Express Class",
-      "color": "#E0A020",
-      "sortOrder": 30
-    },
-    {
-      "id": "outdoor",
-      "label": "Outdoor",
-      "color": "#3A9E5F",
-      "sortOrder": 40
-    },
-    {
-      "id": "cycling",
-      "label": "Rowerowe",
-      "color": "#2AA68C",
-      "sortOrder": 50
-    },
-    {
-      "id": "mind",
-      "label": "Body & Mind",
-      "color": "#5B8DD9",
-      "sortOrder": 60
-    },
-    {
-      "id": "strength",
-      "label": "Wzmacniające",
-      "color": "#4C6EAA",
-      "sortOrder": 70
-    },
-    {
-      "id": "xstart",
-      "label": "X Start",
-      "color": "#052d46",
-      "sortOrder": 90
-    },
-    {
-      "id": "dance",
-      "label": "Taneczne",
-      "color": "#D4559A",
-      "sortOrder": 110
-    }
-  ],
+  "savedAt": "2026-12-02T07:57:48.520Z",
   "entries": [
     {
       "id": "joga",
@@ -1203,6 +1147,83 @@
         "Zajęcia przeznaczone głównie dla osób początkujących lub wracających do aktywności fizycznej po dłuższej przerwie",
         "Pomagają w budowaniu pewności siebie, poprawie koordynacji oraz stopniowym zwiększaniu sprawności fizycznej",
         "Cały proces trwa 4 tygodnie — Cardio, Funkcjonalna, Maszyny, ABS & Stretching"
+      ]
+    },
+    {
+      "id": "mx5tzesegj3o9w25omo",
+      "name": "LES MILLS BODYPUMP™",
+      "cat": "spec",
+      "bullets": [
+        "Siła, intensywność umiarkowana–wysoka",
+        "Poparty badaniami trening ze sztangą, z lekkimi i umiarkowanymi obciążeniami oraz dużą liczbą powtórzeń, zwiększający siłę i kondycję.",
+        "Efekty: wzmacnianie mięśni, poprawa zdrowia kości, budowanie siły mięśni core."
+      ]
+    },
+    {
+      "id": "mx5u01o383icst6nu4e",
+      "name": "LES MILLS BODYBALANCE™",
+      "cat": "spec",
+      "bullets": [
+        "Mind Body, intensywność niska",
+        "Trening oparty na jodze, który uspokaja umysł, wzmacnia ciało i poprawia elastyczność. Łączy sekwencje jogi, utrzymywane pozycje, tai chi i pilates, czerpiąc z udowodnionych badaniami korzyści praktykowania jogi.",
+        "Efekty: poprawa elastyczności, budowanie siły i stabilności core, uwalnianie napięcia, redukcja stresu i poprawa samopoczucia."
+      ]
+    },
+    {
+      "id": "mx5u0j2cryy5gt6ewvo",
+      "name": "LES MILLS BODYCOMBAT™",
+      "cat": "spec",
+      "bullets": [
+        "Boks, sztuki walki, intensywność umiarkowana–wysoka",
+        "Pełen energii trening inspirowany sztukami walki, który napędza kondycję i wzmacnia całe ciało. Zajęcia bez kontaktu, poprawiające zwinność i szybkość oraz redukujące stres, po których czujesz się pełen mocy.",
+        "Efekty: napędzanie kondycji, rozwój koordynacji, zwinności i szybkości, budowanie siły core, odporność fizyczna i psychiczna."
+      ]
+    },
+    {
+      "id": "mx5u0xno5hexn821hpq",
+      "name": "LES MILLS BODYATTACK™",
+      "cat": "spec",
+      "bullets": [
+        "Cardio, HIIT, intensywność umiarkowana–wysoka",
+        "Energetyczny trening atletyczny skupiony na kondycji, wytrzymałości mięśniowej i zwinności. Łączy ćwiczenia inspirowane sportem (bieg, wykroki, skoki) z ćwiczeniami siłowymi z masą własnego ciała.",
+        "Efekty: zwiększenie kondycji, poprawa zwinności i koordynacji, budowanie atletycznych mięśni."
+      ]
+    },
+    {
+      "id": "mx5u1dgva35whnxxy8f",
+      "name": "LES MILLS CORE™",
+      "cat": "spec",
+      "bullets": [
+        "Sculpt, intensywność umiarkowana",
+        "Intensywny trening mięśni core dla sprawności funkcjonalnej, naukowo opracowany, aby budować siłę, stabilność i wytrzymałość mięśni podtrzymujących core.",
+        "Efekty: większa siła i stabilność core; modelowanie i wzmacnianie brzucha, pośladków i pleców; poprawa postawy i kontroli ruchu; wytrzymałość mięśniowa i odporność; przywrócenie funkcji i elastyczności core."
+      ]
+    },
+    {
+      "id": "mx5u1rl1sugifx49vs",
+      "name": "LES MILLS GRIT STRENGTH™",
+      "cat": "spec",
+      "bullets": [
+        "Trening interwałowy o wysokiej intensywności, łączący sprawdzone naukowo ruchy i ćwiczenia z obciążeniem, by budować mięśnie i kondycję sercowo-naczyniową.",
+        "Efekty: maksymalna wydajność w minimalnym czasie, wzmacnianie mięśni i poprawa zwinności, przekraczanie granic psychicznych i fizycznych, poprawa kondycji sercowo-naczyniowej."
+      ]
+    },
+    {
+      "id": "mx5u22v6v5lygqzzcm",
+      "name": "LES MILLS GRIT CARDIO™",
+      "cat": "spec",
+      "bullets": [
+        "Ćwiczenia z masą własnego ciała, nastawione na szybkość. Rozwija wytrzymałość beztlenową i szybko poprawia kondycję: szybkie efekty.",
+        "Efekty: maksymalna wydajność w minimalnym czasie, wzmacnianie mięśni i poprawa zwinności, przekraczanie granic psychicznych i fizycznych, poprawa kondycji sercowo-naczyniowej."
+      ]
+    },
+    {
+      "id": "mx5u2dx7jw6hmjb8l6g",
+      "name": "LES MILLS GRIT ATHLETIC™",
+      "cat": "spec",
+      "bullets": [
+        "Talerze obciążeniowe, ćwiczenia z masą ciała i wybuchowy trening zwinności, budujące atletyczną sylwetkę.",
+        "Efekty: maksymalna wydajność w minimalnym czasie, wzmacnianie mięśni i poprawa zwinności, przekraczanie granic psychicznych i fizycznych, poprawa kondycji sercowo-naczyniowej."
       ]
     }
   ]
